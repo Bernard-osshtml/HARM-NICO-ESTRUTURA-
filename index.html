@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Harmonic Lab - Construtor de Acordes</title>
+    <style>
+        :root {
+            --bg-deep: #050816;
+            --bg-panel: #0A0F2C;
+            --neon-blue: #00D4FF;
+            --neon-purple: #8A2BE2;
+            --text-light: #EAF6FF;
+            --accent: #FF3366;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background: var(--bg-deep);
+            color: var(--text-light);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .lab-container {
+            background: var(--bg-panel);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 24px;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.8);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Monitor Superior */
+        .display {
+            background: #000;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--neon-purple);
+            box-shadow: inset 0 0 20px rgba(138, 43, 226, 0.1);
+            position: relative;
+        }
+
+        .chord-name {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--neon-blue);
+            margin: 0;
+            font-family: 'Courier New', Courier, monospace;
+            text-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .chord-notes {
+            font-size: 1rem;
+            color: #aaa;
+            margin-top: 10px;
+            letter-spacing: 2px;
+        }
+
+        /* Controles Seletores */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-group label {
+            font-size: 0.75rem;
+            color: var(--neon-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        select {
+            background: rgba(255,255,255,0.05);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+        }
+
+        select:focus {
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 10px rgba(138, 43, 226, 0.3);
+        }
+
+        select option {
+            background: var(--bg-panel);
+            color: white;
+        }
+
+        /* Botão de Ação */
+        .btn-play {
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-blue));
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .btn-play:active {
+            transform: scale(0.97);
+            box-shadow: 0 2px 10px rgba(0, 212, 255, 0.2);
+        }
+
+        /* Volume */
+        .vol-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 15px;
+            border-radius: 10px;
+        }
+
+        .vol-container span { font-size: 0.8rem; font-weight: bold; color: #888; }
+        
+        input[type=range] {
+            flex-grow: 1;
+            margin: 0 15px;
+            accent-color: var(--neon-blue);
+        }
+    </style>
+</head>
+<body>
+
+<div class="lab-container">
+    <div class="display">
+        <h1 class="chord-name" id="display-name">C</h1>
+        <div class="chord-notes" id="display-notes">C - E - G</div>
+    </div>
+
+    <div class="controls-grid">
+        <div class="control-group">
+            <label>Fundamental (Root)</label>
+            <select id="sel-root">
+                <option value="0">C</option>
+                <option value="1">Db / C#</option>
+                <option value="2">D</option>
+                <option value="3">Eb / D#</option>
+                <option value="4">E</option>
+                <option value="5">F</option>
+                <option value="6">Gb / F#</option>
+                <option value="7">G</option>
+                <option value="8">Ab / G#</option>
+                <option value="9">A</option>
+                <option value="10">Bb / A#</option>
+                <option value="11">B</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Estrutura (Tríade)</label>
+            <select id="sel-triad">
+                <option value="maj">Maior</option>
+                <option value="min">Menor (m)</option>
+                <option value="dim">Diminuta (dim)</option>
+                <option value="aug">Aumentada (aug)</option>
+                <option value="sus2">Sus 2</option>
+                <option value="sus4">Sus 4</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Sétima</label>
+            <select id="sel-7th">
+                <option value="none">Nenhuma</option>
+                <option value="maj7">Maior (maj7)</option>
+                <option value="7">Dominante (7)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Extensões / Tensão</label>
+            <select id="sel-ext">
+                <option value="none">Nenhuma</option>
+                <option value="9">Nona (9)</option>
+                <option value="b9">Nona Menor (b9)</option>
+                <option value="#9">Nona Aumentada (#9)</option>
+                <option value="11">Décima Primeira (11)</option>
+                <option value="#11">Lídio (#11)</option>
+                <option value="13">Décima Terceira (13)</option>
+                <option value="b13">Treze Bemol (b13)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="vol-container">
+        <span>VOL</span>
+        <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.4">
+        <span id="vol-label">40%</span>
+    </div>
+
+    <button class="btn-play" id="btn-play">TOCAR ACORDE</button>
+</div>
+
+<script>
+    // --- MOTOR DE ÁUDIO ---
+    class SynthEngine {
+        constructor() {
+            this.ctx = null;
+            this.master = null;
+            this.voices = [];
+            this.volume = 0.4;
+        }
+
+        init() {
+            if (this.ctx) return;
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            this.master = this.ctx.createGain();
+            this.filter = this.ctx.createBiquadFilter();
+            
+            this.filter.type = "lowpass";
+            this.filter.frequency.value = 2800;
+            
+            this.master.gain.value = this.volume;
+            this.master.connect(this.ctx.destination);
+            this.filter.connect(this.master);
+        }
+
+        setVolume(val) {
+            this.volume = val;
+            if (this.master) this.master.gain.value = this.volume;
+        }
+
+        playChord(midiNotes) {
+            this.init();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            
+            // Para as notas antigas
+            this.voices.forEach(v => {
+                v.gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
+                setTimeout(() => v.osc.stop(), 100);
+            });
+            this.voices = [];
+
+            // Toca as novas notas
+            midiNotes.forEach(midi => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                
+                // Forma de onda híbrida (Sawtooth filtrada soa como um synth rico)
+                osc.type = 'sawtooth'; 
+                osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+                
+                gain.gain.value = 0;
+                osc.connect(gain);
+                gain.connect(this.filter);
+                osc.start();
+                
+                // Attack (Suave)
+                gain.gain.setTargetAtTime(0.15 / midiNotes.length, this.ctx.currentTime, 0.02);
+                
+                // Decay
+                gain.gain.setTargetAtTime(0, this.ctx.currentTime + 1.5, 0.8);
+                
+                this.voices.push({ osc, gain });
+            });
+        }
+    }
+
+    const synth = new SynthEngine();
+
+    // --- TEORIA MUSICAL (Dicionário de Harmonias) ---
+    const noteNames = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+    
+    const triads = {
+        'maj': { suffix: '', intervals: [0, 4, 7] },
+        'min': { suffix: 'm', intervals: [0, 3, 7] },
+        'dim': { suffix: 'dim', intervals: [0, 3, 6] },
+        'aug': { suffix: 'aug', intervals: [0, 4, 8] },
+        'sus2': { suffix: 'sus2', intervals: [0, 2, 7] },
+        'sus4': { suffix: 'sus4', intervals: [0, 5, 7] }
+    };
+
+    const sevenths = {
+        'none': { suffix: '', interval: null },
+        'maj7': { suffix: 'maj7', interval: 11 },
+        '7': { suffix: '7', interval: 10 }
+    };
+
+    const extensions = {
+        'none': { suffix: '', interval: null },
+        '9': { suffix: '(9)', interval: 14 },
+        'b9': { suffix: '(b9)', interval: 13 },
+        '#9': { suffix: '(#9)', interval: 15 },
+        '11': { suffix: '(11)', interval: 17 },
+        '#11': { suffix: '(#11)', interval: 18 },
+        '13': { suffix: '(13)', interval: 21 },
+        'b13': { suffix: '(b13)', interval: 20 }
+    };
+
+    // --- LÓGICA DO CONSTRUTOR ---
+    function updateChord() {
+        const root = parseInt(document.getElementById('sel-root').value);
+        const triadKey = document.getElementById('sel-triad').value;
+        const sevKey = document.getElementById('sel-7th').value;
+        const extKey = document.getElementById('sel-ext').value;
+
+        let intervals = [...triads[triadKey].intervals];
+        let name = noteNames[root];
+        let suffix = triads[triadKey].suffix;
+
+        // Lógica de Sétima
+        if (sevKey !== 'none') {
+            // Regra Especial: Acorde diminuto com 7 vira meio-diminuto m7(b5)
+            if (triadKey === 'dim' && sevKey === '7') {
+                intervals = [0, 3, 6, 10];
+                suffix = "m7(b5)";
+            } 
+            // Regra Especial: Acorde menor com 7 vira m7 (em vez de m + 7)
+            else if (triadKey === 'min' && sevKey === '7') {
+                intervals.push(10);
+                suffix = "m7";
+            }
+            // Acorde menor com sétima maior
+            else if (triadKey === 'min' && sevKey === 'maj7') {
+                intervals.push(11);
+                suffix = "m(maj7)";
+            }
+            // Padrão
+            else {
+                intervals.push(sevenths[sevKey].interval);
+                suffix += sevenths[sevKey].suffix;
+            }
+        }
+
+        // Lógica de Extensão
+        if (extKey !== 'none') {
+            intervals.push(extensions[extKey].interval);
+            // Se já tem maj7 e adiciona 9, vira maj9 (Limpeza de notação visual)
+            if (suffix.includes('maj7') && extKey === '9') {
+                suffix = suffix.replace('maj7', 'maj9');
+            } else if (suffix.includes('7') && !suffix.includes('maj') && extKey === '9') {
+                suffix = suffix.replace('7', '9');
+            } else {
+                suffix += extensions[extKey].suffix;
+            }
+        }
+
+        name += suffix;
+
+        // Calcula os nomes das notas exatas
+        const actualNotes = intervals.map(inv => noteNames[(root + inv) % 12]);
+        
+        // Atualiza UI
+        document.getElementById('display-name').innerText = name;
+        document.getElementById('display-notes').innerText = actualNotes.join(' - ');
+
+        return { root, intervals };
+    }
+
+    // --- EVENT LISTENERS ---
+    const selectors = ['sel-root', 'sel-triad', 'sel-7th', 'sel-ext'];
+    selectors.forEach(id => {
+        document.getElementById(id).addEventListener('change', updateChord);
+    });
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+        const chordData = updateChord();
+        const baseOctave = 48; // Dó 3
+        const midiNotes = chordData.intervals.map(inv => baseOctave + chordData.root + inv);
+        synth.playChord(midiNotes);
+    });
+
+    const volSlider = document.getElementById('vol-slider');
+    volSlider.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        synth.setVolume(val);
+        document.getElementById('vol-label').innerText = `${Math.round(val * 100)}%`;
+    });
+
+    // Inicializa a tela na primeira vez
+    updateChord();
+</script>
+</body>
+</html>
